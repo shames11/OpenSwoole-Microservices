@@ -1,0 +1,27 @@
+<?php
+namespace Microservices\Config\Common\Public\Sql\DataRetrieval\GET;
+
+/**
+ * API Query config
+ * php version 8.3
+ *
+ * @category  API_Query_Config
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+
+return [
+	'__SQL__' => 'SELECT * FROM `category` WHERE `name` like CONCAT ('%', :name, '%');',
+	'__WHERE__' => [
+		[
+			'column' => 'name',
+			'activeDataKey' => 'queryParamArray',
+			'activeDataKeySubKey' => 'name'
+		]
+	],
+	'__MODE__' => 'multipleRecordFormat',
+];

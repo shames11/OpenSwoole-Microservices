@@ -1,0 +1,285 @@
+<?php
+
+/**
+ * NoSql Database
+ * php version 8.3
+ *
+ * @category  NoSql
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+
+namespace Microservices\App\Server\Container\NoSql;
+
+use Microservices\App\CommonFunction;
+use Microservices\App\Constant;
+use Microservices\App\HttpStatus;
+use Microservices\App\Server\Container\NoSql\NoSqlInterface;
+
+/**
+ * Redis
+ * php version 8.3
+ *
+ * @category  Redis
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+class Redis implements NoSqlInterface
+{
+	/**
+	 * Cache Server Hostname
+	 * 
+	 * @var null|string
+	 */
+	private $cacheServerHost = null;
+
+	/**
+	 * Cache Server Port
+	 * 
+	 * @var null|int
+	 */
+	private $cacheServerPort = null;
+
+	/**
+	 * Cache Server Username
+	 * 
+	 * @var null|string
+	 */
+	private $cacheServerUser = null;
+
+	/**
+	 * Cache Server Password
+	 * 
+	 * @var null|string
+	 */
+	private $cacheServerPassword = null;
+
+	/**
+	 * Cache Server DB
+	 * 
+	 * @var null|string
+	 */
+	private $cacheServerDb = null;
+
+	/**
+	 * Cache Server Object
+	 * 
+	 * @var null|\Redis
+	 */
+	private $cache = null;
+
+	/**
+	 * Constructor
+	 * 
+	 * @param string      $cacheServerHost Cache Server Hostname
+	 * @param int         $cacheServerPort     Cache Server Port
+	 * @param string      $cacheServerUser Cache Server Username
+	 * @param string      $cacheServerPassword Cache Server Password
+	 * @param null|string $cacheServerDb Cache Server Database
+	 * @param null|string $cacheServerTable    Cache Server Table
+	 */
+	public function __construct(
+		$cacheServerHost,
+		$cacheServerPort,
+		$cacheServerUser,
+		$cacheServerPassword,
+		$cacheServerDb,
+		$cacheServerTable
+	) {
+		$this->cacheServerHost = $cacheServerHost;
+		$this->cacheServerPort = $cacheServerPort;
+		$this->cacheServerUser = $cacheServerUser;
+		$this->cacheServerPassword = $cacheServerPassword;
+		$this->cacheServerDb = $cacheServerDb;
+	}
+
+	/**
+	 * Cache Server Object
+	 * 
+	 * @return void
+	 * @throws \Exception
+	 */
+	public function connect(): void
+	{
+		if ($this->cache !== Constant::$NULL) {
+			return;
+		}
+
+		try {
+			// https://github.com/phpredis/phpredis?tab=readme-ov-file#class-redis
+			$connParamArray = [
+				'host' => $this->cacheServerHost,
+				'port' => (int)$this->cacheServerPort,
+				'connectTimeout' => 2.5
+			];
+
+			if (
+				($this->cacheServerUser !== '')
+				&& ($this->cacheServerPassword !== '')
+			) {
+				$connParamArray['auth'] = [
+					$this->cacheServerUser,
+					$this->cacheServerPassword
+				];
+			}
+			$this->cache = new \Redis(
+				$connParamArray
+			);
+
+			if (!empty($this->cacheServerDb)) {
+				$this->cache->select(
+					$this->cacheServerDb
+				);
+			}
+
+			if (!$this->cache->ping()) {
+				throw new \Exception(
+					message: 'Unable to ping cache',
+					code: HttpStatus::$InternalServerError
+				);
+			}
+		} catch (\Exception $e) {
+			throw new \Exception(
+				message: $e->getMessage(),
+				code: HttpStatus::$InternalServerError
+			);
+		}
+	}
+
+	/**
+	 * Cache key exist
+	 * 
+	 * @param string $key Key
+	 * 
+	 * @return mixed
+	 */
+	public function exist(
+		$key
+	): mixed {
+		$this->connect();
+
+		if (empty($key)) {
+			return Constant::$FALSE;
+		}
+
+		return $this->cache->exists(
+			$key
+		);
+	}
+
+	/**
+	 * Get cache key
+	 * 
+	 * @param string $key Key
+	 * 
+	 * @return mixed
+	 */
+	public function get(
+		$key
+	): mixed {
+		$this->connect();
+
+		if (empty($key)) {
+			return Constant::$FALSE;
+		}
+
+		$return = CommonFunction::jsonDecode(
+			value: $this->cache->get(
+				$key
+			)
+		);
+
+		return $return;
+	}
+
+	/**
+	 * Set cache key
+	 * 
+	 * @param string $key    Key
+	 * @param mixed  $value  Cache value
+	 * @param int    $expire Seconds to expire. Default 0 - doesn't expire
+	 * 
+	 * @return mixed
+	 */
+	public function set(
+		$key,
+		$value,
+		$expire = null
+	): mixed {
+		$this->connect();
+
+		if (empty($key)) {
+			return Constant::$FALSE;
+		}
+
+		$value = json_encode(
+			value: $value
+		);
+
+		if ($expire === Constant::$NULL) {
+			return $this->cache->set(
+				$key,
+				$value
+			);
+		} else {
+			return $this->cache->set(
+				$key,
+				$value,
+				$expire
+			);
+		}
+	}
+
+	/**
+	 * Increment cache key with offset
+	 * 
+	 * @param string $key    Key
+	 * @param int    $offset Offset
+	 * 
+	 * @return mixed
+	 */
+	public function increment(
+		$key,
+		$offset = 1
+	): mixed {
+		$this->connect();
+
+		if (empty($key)) {
+			return Constant::$FALSE;
+		}
+
+		return $this->cache->incrBy(
+			$key,
+			$offset
+		);
+	}
+
+	/**
+	 * Delete cache key
+	 * 
+	 * @param string $key Key
+	 * 
+	 * @return mixed
+	 */
+	public function delete(
+		$key
+	): mixed {
+		$this->connect();
+
+		if (empty($key)) {
+			return Constant::$FALSE;
+		}
+
+		return $this->cache->del(
+			$key
+		);
+	}
+}

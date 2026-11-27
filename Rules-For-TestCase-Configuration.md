@@ -1,0 +1,120 @@
+# Test Cases
+
+## Defining Test Cases in file
+
+To start with one can create a new file eg. <some>Test.php containing a sample code
+
+```PHP
+// $apiVersion = 'X-API-Version: v1.0.0';
+$cacheControl = 'Cache-Control: no-cache';
+// $contentType = 'Content-Type: application/x-www-form-urlencoded; charset=utf-8';
+// $contentType = 'Content-Type: multipart/form-data; charset=utf-8';
+$contentType = 'Content-Type: text/plain; charset=utf-8';
+
+$curlFile = __DIR__ . '/category.csv';
+
+$defaultHeaderArray = [];
+// $defaultHeaderArray[] = $apiVersion;
+$defaultHeaderArray[] = $cacheControl;
+
+$response = [];
+
+$homeURL = 'http://127.0.0.1:9501';
+```
+
+Add, Comment or Uncomment depending on the requirement.
+
+## Adding Test Cases
+
+- GET request
+
+```PHP
+$response[] = include GET . DIRECTORY_SEPARATOR . '<get-route-file-1>.php';
+$response[] = include GET . DIRECTORY_SEPARATOR . '<get-route-file-2>.php';
+
+$response[] = include POST . DIRECTORY_SEPARATOR . '<post-route-file-1>.php';
+$response[] = include POST . DIRECTORY_SEPARATOR . '<post-route-file-2>.php';
+
+$response[] = include PUT . DIRECTORY_SEPARATOR . '<put-route-file-1>.php';
+$response[] = include PUT . DIRECTORY_SEPARATOR . '<put-route-file-2>.php';
+
+$response[] = include PATCH . DIRECTORY_SEPARATOR . '<patch-route-file-1>.php';
+$response[] = include PATCH . DIRECTORY_SEPARATOR . '<patch-route-file-2>.php';
+
+$response[] = include DELETE . DIRECTORY_SEPARATOR . '<delete-route-file-1>.php';
+$response[] = include DELETE . DIRECTORY_SEPARATOR . '<delete-route-file-2>.php';
+```
+
+- POST / PUT / PATCH / DELETE request
+
+These contain payload
+
+```PHP
+$payload = [
+	'payload-var-1' => 'payload-val-1',
+	'payload-var-2' => 'payload-val-2'
+];
+$response[] = include POST . DIRECTORY_SEPARATOR . '<dml-route-file>.php';
+```
+
+## Adding Test Cases route-file
+
+Depending on HTTP method create a file &lt;get-route-file&gt;.php / &lt;dml-route-file&gt;.php in respective HTTP method folder. Or one can change the path (the same path needs to be configured in the above code)<br/>
+
+- Sample of code a file may contain is as below
+
+```PHP
+$header = $defaultHeaderArray;
+return Web::trigger(
+	homeURL: $homeURL,
+	httpRequestMethod: 'GET',
+	route: '/routes',
+	header: $header,
+	payload: ''
+);
+```
+
+If the code requires token; this can be done as below
+
+```PHP
+$header = $defaultHeaderArray;
+if (isset($apiToken)) {
+	$header[] = "Authorization: Bearer {$apiToken}";
+
+	return Web::trigger(
+		homeURL: $homeURL,
+		httpRequestMethod: 'GET',
+		route: '/routes',
+		header: $header,
+		payload: ''
+	);
+}
+```
+
+## Henceforth
+
+One can add any number of files and respective route file entries.
+
+To access these files one can define resepctive route and access them in browser.<br/>
+
+http://127.0.0.1:9501/?route=/&lt;some&gt;.json Test
+
+If you have multiple test cases files for the project and want to check for all of them; one can configure same in Test.php and acceess via browser.
+
+http://127.0.0.1:9501/?route=/all-test.json
+
+## Contributing
+
+Issues and feature request are welcome.<br />
+Feel free to share them on [issues page](https://github.com/shames11/OpenSwoole-Microservices/issues)
+
+## Author
+
+- **Ramesh N. Jangid (Sharma)**
+
+Github: [@shames11](https://github.com/shames11)
+
+## License
+
+Copyright © 2026 [Ramesh N. Jangid (Sharma)](https://github.com/shames11).<br />
+This project is [MIT](License) licensed.

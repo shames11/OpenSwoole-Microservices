@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * CustomAPI
+ * php version 8.3
+ *
+ * @category  CustomAPI
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+
+namespace Microservices\Supplement\Custom;
+
+use Microservices\App\Constant;
+use Microservices\App\DbCommonFunction;
+use Microservices\App\Http;
+use Microservices\Supplement\Custom\CustomInterface;
+use Microservices\Supplement\Custom\CustomTrait;
+
+/**
+ * CustomAPI Category
+ * php version 8.3
+ *
+ * @category  CustomAPI_Category
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+class Category implements CustomInterface
+{
+	use CustomTrait;
+
+	/**
+	 * HTTP object
+	 * 
+	 * @var null|Http
+	 */
+	private $httpObject = null;
+
+	/**
+	 * Constructor
+	 * 
+	 * @param Http $httpObject
+	 */
+	public function __construct(
+		Http &$httpObject
+	) {
+		$this->httpObject = &$httpObject;
+		$this->httpObject->db = DbCommonFunction::connectDatabase(
+			customerId: $this->httpObject->httpReqData['active']['customerId'],
+			fetchDbMode: 'Slave'
+		);
+	}
+
+	/**
+	 * Initialize
+	 * 
+	 * @return bool
+	 */
+	public function init(): bool
+	{
+		return Constant::$TRUE;
+	}
+
+	/**
+	 * Process
+	 * 
+	 * @return mixed
+	 */
+	public function process(): mixed
+	{
+		$sql = '
+			SELECT *
+			FROM category
+			WHERE is_deleted = :is_deleted AND parent_id = :parent_id
+		';
+		$paramArray = [
+			':is_deleted' => Constant::$NO,
+			':parent_id' => 0,
+		];
+		$this->httpObject->db->execQuery(
+			sql: $sql,
+			paramArray: $paramArray
+		);
+		$rowArray = $this->httpObject->db->fetchAll();
+		$this->httpObject->db->closeCursor();
+		$this->httpObject->response->encodeObject->addKeyData(
+			objectKey: 'Results',
+			data: $rowArray
+		);
+
+		return Constant::$TRUE;
+	}
+}

@@ -1,0 +1,70 @@
+<?php
+namespace Microservices\Config\Common\Private\Sql\DataRetrieval\GET;
+
+/**
+ * API Query config
+ * php version 8.3
+ *
+ * @category  API_Query_Config
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+
+use Microservices\App\Constant;
+use Microservices\App\DatabaseServerDataType;
+use Microservices\App\Env;
+use Microservices\DatabaseTable;
+
+return [
+	'all' => [
+		'__SQL__' => "SELECT * FROM `{$this->httpObject->httpReqData['active']['customerData']['customer_user_group_table']}` WHERE __WHERE__ ORDER BY id ASC",
+		'__WHERE__' => [
+			[
+				'column' => 'is_approved',
+				'activeDataKey' => 'custom',
+				'activeDataKeySubKey' => Constant::$YES
+			],
+			[
+				'column' => 'is_disabled',
+				'activeDataKey' => 'custom',
+				'activeDataKeySubKey' => Constant::$NO
+			],
+			[
+				'column' => 'is_deleted',
+				'activeDataKey' => 'custom',
+				'activeDataKeySubKey' => Constant::$NO
+			],
+		],
+		'__MODE__' => 'multipleRecordFormat'
+	],
+	'single' => [
+		'__SQL__' => "SELECT * FROM `{$this->httpObject->httpReqData['active']['customerData']['customer_user_group_table']}` WHERE __WHERE__",
+		'__WHERE__' => [
+			[
+				'column' => 'is_approved',
+				'activeDataKey' => 'custom',
+				'activeDataKeySubKey' => Constant::$YES
+			],
+			[
+				'column' => 'is_disabled',
+				'activeDataKey' => 'custom',
+				'activeDataKeySubKey' => Constant::$NO
+			],
+			[
+				'column' => 'is_deleted',
+				'activeDataKey' => 'custom',
+				'activeDataKeySubKey' => Constant::$NO
+			],
+			[
+				'column' => DatabaseTable::$customerUserGroupPrimaryKey,
+				'activeDataKey' => 'routeParamArray',
+				'activeDataKeySubKey' => 'id'
+			],
+		],
+		'__MODE__' => 'singleRecordFormat'
+	]
+][isset($this->httpObject->httpReqData['active']['routeParamArray']['id'])?'single':'all'];

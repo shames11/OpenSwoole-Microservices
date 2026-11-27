@@ -1,0 +1,277 @@
+<?php
+
+/**
+ * Handling Database via MySql
+ * php version 8.3
+ *
+ * @category  Database
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+
+namespace Microservices\App\Server\DatabaseServer;
+
+use Microservices\App\Constant;
+use Microservices\App\Server\DatabaseServer\DatabaseServerInterface;
+use Microservices\App\Server\Container\Sql\MySql as DB_MySql;
+
+/**
+ * MySql Database
+ * php version 8.3
+ *
+ * @category  Database_MySql
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+class MySqlDatabase implements DatabaseServerInterface
+{
+	/**
+	 * Database Server Hostname
+	 * 
+	 * @var null|string
+	 */
+	private $dbServerHost = null;
+
+	/**
+	 * Database Server Port
+	 * 
+	 * @var null|string
+	 */
+	private $dbServerPort = null;
+
+	/**
+	 * Database Server Username
+	 * 
+	 * @var null|string
+	 */
+	private $dbServerUser = null;
+
+	/**
+	 * Database Server Password
+	 * 
+	 * @var null|string
+	 */
+	private $dbServerPassword = null;
+
+	/**
+	 * Database Server DB
+	 * 
+	 * @var null|string
+	 */
+	private $dbServerDb = null;
+
+	/**
+	 * Database Server Object
+	 * 
+	 * @var null|DB_MySql
+	 */
+	private $sqlObject = null;
+
+	/**
+	 * Transaction started flag
+	 * 
+	 * @var bool
+	 */
+	public $beganTransaction = false;
+
+	/**
+	 * Constructor
+	 * 
+	 * @param string      $dbServerHost Database Server Hostname
+	 * @param int         $dbServerPort     Database Server Port
+	 * @param string      $dbServerUser Database Server Username
+	 * @param string      $dbServerPassword Database Server Password
+	 * @param null|string $dbServerDb Database Server Database
+	 */
+	public function __construct(
+		$dbServerHost,
+		$dbServerPort,
+		$dbServerUser,
+		$dbServerPassword,
+		$dbServerDb
+	) {
+		$this->dbServerHost = $dbServerHost;
+		$this->dbServerPort = $dbServerPort;
+		$this->dbServerUser = $dbServerUser;
+		$this->dbServerPassword = $dbServerPassword;
+		$this->dbServerDb = $dbServerDb;
+	}
+
+	/**
+	 * Connect Database
+	 * 
+	 * @return void
+	 */
+	public function connectDb(): void
+	{
+		if ($this->sqlObject !== Constant::$NULL) {
+			return;
+		}
+
+        $this->sqlObject = new DB_MySql(
+            dbServerHost: $this->dbServerHost,
+            dbServerPort: $this->dbServerPort,
+            dbServerUser: $this->dbServerUser,
+            dbServerPassword: $this->dbServerPassword,
+            dbServerDb: $this->dbServerDb
+        );
+	}
+
+	/**
+	 * Use Database
+	 * 
+	 * @return void
+	 */
+	public function useDatabase(): void
+	{
+		$this->connectDb();
+
+        $this->sqlObject->useDatabase();
+	}
+
+	/**
+	 * Begin transaction
+	 * 
+	 * @return void
+	 */
+	public function begin(): void
+	{
+		$this->connectDb();
+
+		$this->beganTransaction = Constant::$TRUE;
+        $this->sqlObject->begin();
+	}
+
+	/**
+	 * Commit transaction
+	 * 
+	 * @return void
+	 */
+	public function commit(): void
+	{
+		if ($this->beganTransaction) {
+			$this->beganTransaction = Constant::$FALSE;
+			$this->sqlObject->commit();
+		}
+	}
+
+	/**
+	 * Rollback transaction
+	 * 
+	 * @return void
+	 */
+	public function rollBack(): void
+	{
+		if ($this->beganTransaction) {
+			$this->beganTransaction = Constant::$FALSE;
+			$this->sqlObject->rollBack();
+		}
+	}
+
+	/**
+	 * Affected record count
+	 * 
+	 * @return bool|int
+	 */
+	public function affectedRecordCount(): bool|int
+	{
+		try {
+			return $this->sqlObject->affectedRecordCount();
+		} catch (\Exception $e) {
+			if ($this->beganTransaction) {
+				$this->rollBack();
+			}
+		}
+		return Constant::$FALSE;
+
+	}
+
+	/**
+	 * Last insert id
+	 * 
+	 * @return bool|int
+	 */
+	public function lastInsertId(): bool|int
+	{
+		try {
+			return $this->sqlObject->lastInsertId();
+		} catch (\Exception $e) {
+			if ($this->beganTransaction) {
+				$this->rollBack();
+			}
+		}
+		return Constant::$FALSE;
+	}
+
+	/**
+	 * Execute query
+	 * 
+	 * @param string $sql        Sql query
+	 * @param array  $paramArray Sql query params
+	 * @param bool   $pushPop    Push Pop result set stmt
+	 * 
+	 * @return void
+	 */
+	public function execQuery(
+		$sql,
+		$paramArray = [],
+		$pushPop = false
+	): void {
+		$this->connectDb();
+
+		try {
+			$this->sqlObject->execQuery(
+				sql: $sql,
+				paramArray: $paramArray,
+				pushPop: $pushPop
+			);
+		} catch (\Exception $e) {
+			if ($this->beganTransaction) {
+				$this->rollBack();
+			}
+		}
+	}
+
+	/**
+	 * Fetch record
+	 * 
+	 * @return mixed
+	 */
+	public function fetch(): mixed
+	{
+        return $this->sqlObject->fetch();
+	}
+
+	/**
+	 * Fetch all rows
+	 * 
+	 * @return array|bool
+	 */
+	public function fetchAll(): array|bool
+	{
+        return $this->sqlObject->fetchAll();
+	}
+
+	/**
+	 * Close statement cursor
+	 * 
+	 * @param bool $pushPop Push Pop result set stmt
+	 * 
+	 * @return void
+	 */
+	public function closeCursor(
+		$pushPop = false
+	): void {
+        $this->sqlObject->closeCursor(
+			pushPop: $pushPop
+		);
+	}
+}

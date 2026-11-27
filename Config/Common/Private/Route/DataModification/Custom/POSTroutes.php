@@ -1,0 +1,28 @@
+<?php
+namespace Microservices\Config\Common\Private\Route\DataModification\Custom;
+
+/**
+ * API Route config
+ * php version 8.3
+ *
+ * @category  API_Route_Config
+ * @package   OpenSwoole-Microservices
+ * @author    Ramesh N. Jangid (Sharma) <polygon.co.in@gmail.com>
+ * @copyright © 2026 Ramesh N. Jangid (Sharma)
+ * @license   MIT https://opensource.org/license/mit
+ * @link      https://github.com/shames11/OpenSwoole-Microservices
+ * @since     Class available since Release 1.0.0
+ */
+
+use Microservices\App\Constant;
+use Microservices\App\DatabaseServerDataType;
+use Microservices\App\Env;
+
+return [
+	$this->httpObject->Env->CUSTOM_KEYWORD => [
+		'{custom:string}' => [
+			'dataType' => DatabaseServerDataType::$Default,
+			'__FILE__' => Constant::$FALSE
+		]
+	]
+];
