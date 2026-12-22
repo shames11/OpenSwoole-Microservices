@@ -23,10 +23,6 @@ This is a light & easy low code API generator using configuration arrays. It can
 
 ## folders
 
-### Openswoole
-
-- **openswoole_html** folder for Openswoole based application start files.
-
 ### Folder
 
 - **Log** folder for application Log.

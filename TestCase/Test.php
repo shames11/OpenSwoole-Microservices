@@ -59,11 +59,11 @@ class Test
 	{
 		$response = [];
 
-		$response[] = $this->processPublic();
-		$response[] = $this->processWebPrivate();
-		$response[] = $this->processApiPrivate();
-		$response[] = $this->processPublicXml();
+		$response[] = $this->processPrivateWeb();
+		$response[] = $this->processPrivateApi();
 		$response[] = $this->processPrivateSupplement();
+		$response[] = $this->processPublic();
+		$response[] = $this->processPublicXml();
 
 		return $response;
 	}
@@ -73,7 +73,7 @@ class Test
 	 * 
 	 * @return array
 	 */
-	public function processApiPrivate(): array
+	public function processPrivateApi(): array
 	{
 		$httpReqData = &$this->httpReqData;
 		return include __DIR__ . DIRECTORY_SEPARATOR . 'PrivateApiTest.php';
@@ -84,10 +84,21 @@ class Test
 	 * 
 	 * @return array
 	 */
-	public function processWebPrivate(): array
+	public function processPrivateWeb(): array
 	{
 		$httpReqData = &$this->httpReqData;
 		return include __DIR__ . DIRECTORY_SEPARATOR . 'PrivateWebTest.php';
+	}
+
+	/**
+	 * Process supplement request
+	 * 
+	 * @return array
+	 */
+	public function processPrivateSupplement(): array
+	{
+		$httpReqData = &$this->httpReqData;
+		return include __DIR__ . DIRECTORY_SEPARATOR . 'PrivateSupplementTest.php';
 	}
 
 	/**
@@ -111,16 +122,5 @@ class Test
 	{
 		$httpReqData = &$this->httpReqData;
 		return include __DIR__ . DIRECTORY_SEPARATOR . 'PublicTestXml.php';
-	}
-
-	/**
-	 * Process supplement request
-	 * 
-	 * @return array
-	 */
-	public function processPrivateSupplement(): array
-	{
-		$httpReqData = &$this->httpReqData;
-		return include __DIR__ . DIRECTORY_SEPARATOR . 'PrivateSupplementTest.php';
 	}
 }
