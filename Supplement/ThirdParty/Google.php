@@ -15,10 +15,10 @@
 
 namespace Microservices\Supplement\ThirdParty;
 
-use Microservices\App\CommonFunction;
-use Microservices\App\Constant;
-use Microservices\App\Http;
-use Microservices\App\HttpStatus;
+use Microservices\Engine\CommonFunction;
+use Microservices\Engine\Constant;
+use Microservices\Engine\Http;
+use Microservices\Engine\HttpStatus;
 use Microservices\Supplement\ThirdParty\ThirdPartyInterface;
 use Microservices\Supplement\ThirdParty\ThirdPartyTrait;
 

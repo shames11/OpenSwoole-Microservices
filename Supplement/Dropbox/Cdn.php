@@ -15,9 +15,9 @@
 
 namespace Microservices\Supplement\Dropbox;
 
-use Microservices\App\Constant;
-use Microservices\App\Http;
-use Microservices\App\HttpStatus;
+use Microservices\Engine\Constant;
+use Microservices\Engine\Http;
+use Microservices\Engine\HttpStatus;
 use Microservices\Supplement\Dropbox\DropboxInterface;
 use Microservices\Supplement\Dropbox\CacheTrait;
 
@@ -92,15 +92,6 @@ class Cdn implements DropboxInterface
 	 */
 	public function init(): bool
 	{
-		if (
-			$this->httpObject->request->isPrivateWebRequest
-			|| $this->httpObject->request->isPrivateApiRequest
-		) {
-			$this->DROPBOX_DIRECTORY = Constant::$DROPBOX_PRIVATE_DIRECTORY;
-		} else {
-			$this->DROPBOX_DIRECTORY = Constant::$DROPBOX_PUBLIC_DIRECTORY;
-		}
-
 		$configuredRoute = str_replace(
 			'/dropbox/cdn',
 			'',
@@ -121,12 +112,8 @@ class Cdn implements DropboxInterface
 		if (
 			$this->httpObject !== Constant::$NULL
 			&& $this->httpObject->request !== Constant::$NULL
-			&& (
-				$this->httpObject->request->isPrivateWebRequest
-				|| $this->httpObject->request->isPrivateApiRequest
-			)
 		) {
-			$this->DROPBOX_DIRECTORY .= DIRECTORY_SEPARATOR . $this->httpObject->httpReqData['active']['customerId'];
+			$this->DROPBOX_DIRECTORY = $this->httpObject->httpReqData['active']['dropboxDir'];
 			$this->validateFileRequest();
 		}
 		$this->fileLocation = $this->DROPBOX_DIRECTORY . $filePath;

@@ -15,8 +15,8 @@
 
 namespace Microservices\Validation;
 
-use Microservices\App\Constant;
-use Microservices\App\Http;
+use Microservices\Engine\Constant;
+use Microservices\Engine\Http;
 use Microservices\Validation\ValidatorInterface;
 use Microservices\Validation\ValidatorTrait;
 

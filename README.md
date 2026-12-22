@@ -5,6 +5,7 @@ This is a light & easy low code API generator using configuration arrays. It can
 ## Configuration Rules
 
 - **[Rules For Custom DataTypes Configuration](Rules-For-Custom-DataTypes-Configuration.md)**
+- **[Rules For Config Folders](Rules-For-Config-Folders.md)**
 - **[Rules For Payload Formats](Rules-For-Payload-Formats.md)**
 - **[Rules For Route Configuration](Rules-For-Route-Configuration.md)**
 - **[Rules For Sql Configuration](Rules-For-SQL-Configuration.md)**
@@ -21,30 +22,9 @@ This is a light & easy low code API generator using configuration arrays. It can
 
 - **Note**: One can import both sql's in a single database to start with. Just configure the same detail in the environment files.
 
-## folders
-
-### Folder
-
-- **Log** folder for application Log.
-- **TestCase** folder for Test Cases
-- **Config** Basic configuration folder
-- **Hook** Hook.
-- **public\_html** Contains swoole.php file.
-- **Supplement** Customised coding for APIs
-- **Validation** Contains validation classes.
-
-#### Supplement code folder
-
-- **Crons** Contains classes for cron API's
-- **Custom** Contains classes for custom API's
-- **Dropbox** Contains classes for third-party API's
-- **LegacyCode** Contains classes for third-party API's
-- **ThirdParty** Contains classes for third-party API's
-- **Upload** Contains classes for upload file API's
-
 ### Route folder
 
-#### Config//&lt;CustomerFoldername&gt;/&lt;mode&gt;/Route
+#### www/Config//&lt;CustomerFoldername&gt;/&lt;mode&gt;/Route
 
 - **/Config/&lt;CustomerFoldername&gt;/Private/Route/&lt;GroupName&gt;/DataModification**
 - **/Config/&lt;CustomerFoldername&gt;/Private/Route/&lt;GroupName&gt;/DataRetrival**
@@ -65,21 +45,6 @@ This is a light & easy low code API generator using configuration arrays. It can
 ### Sql folder
 
 These files locations are used in routes config to be used for generating response.
-
-#### Config/&lt;CustomerFoldername&gt;/Private/Sql
-
-- **/Config//&lt;CustomerFoldername&gt;/&lt;mode&gt;/Sql/DataModification**
-- **/Config//&lt;CustomerFoldername&gt;/&lt;mode&gt;/Sql/DataRetrival**
-
-#### File
-
-- **/GET/&lt;filenames&gt;.php** GET method Sql.
-- **/POST/&lt;filenames&gt;;.php** POST method Sql.
-- **/PUT/&lt;filenames&gt;.php** PUT method Sql.
-- **/PATCH/&lt;filenames&gt;.php** PATCH method Sql.
-- **/DELETE/&lt;filenames&gt;.php** DELETE method Sql.
-
-One can replace **&lt;filenames&gt;** tag with desired name as per functionality.
 
 ## Setting route CIDR
 

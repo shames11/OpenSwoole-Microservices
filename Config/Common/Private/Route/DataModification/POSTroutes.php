@@ -14,7 +14,7 @@ namespace Microservices\Config\Common\Private\Route\DataModification;
  * @since     Class available since Release 1.0.0
  */
 
-use Microservices\App\Constant;
+use Microservices\Engine\Constant;
 
 return [
 	'category' => [

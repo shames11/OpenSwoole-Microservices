@@ -15,8 +15,8 @@
 
 namespace Microservices\TestCase;
 
-use Microservices\App\Constant;
-use Microservices\App\Web;
+use Microservices\Engine\Constant;
+use Microservices\Engine\Web;
 
 if (!defined('PUBLIC_GET')) {
 	define('PUBLIC_DIRECTORY', __DIR__ . DIRECTORY_SEPARATOR . 'Public');
@@ -62,7 +62,11 @@ $proceed = Constant::$FALSE;
 
 $response = [];
 
-$homeURL = 'http://127.0.0.1:9501';
+if (defined('__MODE__')) {
+	$homeURL = 'http://127.0.0.1:9501';
+} else {
+	$homeURL = 'http://web.customer001.localhost/Microservices/public_html/index.php';
+}
 
 $response[] = include PUBLIC_GET . DIRECTORY_SEPARATOR . 'SystemReload.php';
 

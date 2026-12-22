@@ -14,8 +14,8 @@ namespace Microservices\Config\GlobalConfigSet\Private\Route\GroupId_1\DataRetri
  * @since     Class available since Release 1.0.0
  */
 
-use Microservices\App\Constant;
-use Microservices\App\DatabaseServerDataType;
+use Microservices\Engine\Constant;
+use Microservices\Engine\DatabaseServerDataType;
 
 return array_merge(
 	require $this->httpObject->httpReqData['active']['commonRouteDir']

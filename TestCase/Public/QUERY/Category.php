@@ -15,9 +15,9 @@
 
 namespace Microservices\TestCase\Public\QUERY;
 
-use Microservices\App\Constant;
-use Microservices\App\Env;
-use Microservices\App\Web;
+use Microservices\Engine\Constant;
+use Microservices\Engine\Env;
+use Microservices\Engine\Web;
 
 $paramArray = [
 	['id' => 1],
