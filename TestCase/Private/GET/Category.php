@@ -23,7 +23,7 @@ if ($proceed) {
 	return Web::trigger(
 		homeURL: $homeURL,
 		httpRequestMethod: Constant::$GET,
-		route: '/category.json',
+		route: '/category.php',
 		header: $privateHeaderArray,
 		payload: ''
 	);

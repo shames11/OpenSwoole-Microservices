@@ -29,7 +29,9 @@ $webResponse = Web::trigger(
 	header: $publicHeaderArray,
 	payload: json_encode(
 		value: $payload
-	)
+	),
+	fileLocation: null,
+	isLogin: true
 );
 
 $privateHeaderArray = $publicHeaderArray;

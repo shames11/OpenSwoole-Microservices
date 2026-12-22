@@ -275,8 +275,8 @@ class Read
 	 * Process Read Parent Config Function
 	 * 
 	 * @param array  $readParentSqlConfig            Sql config
-	 * @param array  $readParentPayloadKeyArray.     
-	 * @param array  $readParentRequiredFieldArray.  
+	 * @param array  $readParentPayloadKeyArray.
+	 * @param array  $readParentRequiredFieldArray.
 	 * @param bool   $readFollowSqlConfigThread      Follow Sql Config Thread
 	 * @param bool   $readIsFirstCall                true to represent the first call in recursion
 	 * 

@@ -175,7 +175,7 @@ class RateLimiter
         $rateLimitDetail = null;
 
         $enableKey = "ENABLE_RATE_LIMITING_{$feature}";
-        
+
         if (!$this->httpObject->Env->$enableKey) {
             return $rateLimitDetail;
         }
@@ -188,7 +188,7 @@ class RateLimiter
 		$customerData = &$this->httpObject->httpReqData['active']['customerData'];
 		$customerUserData = &$this->httpObject->httpReqData['active']['customerUserData'];
 		$customerUserGroupData = &$this->httpObject->httpReqData['active']['customerUserGroupData'];
-		
+
 		$sqlConfigData = null;
 		if (
 			isset($this->httpObject->httpReqData['active']['sqlData']['Config']['rateLimitRequestCount'])

@@ -170,7 +170,7 @@ class Reload
 	{
 		$customerId = null;
 		$customerUserGroupId = null;
-		
+
 		$httpRequestIp = $this->httpObject->httpReqData['server']['httpRequestIp'];
 
 		if (isset($this->httpObject->httpReqData['active']['customerId'])) {
@@ -231,7 +231,7 @@ class Reload
 	{
 		$customerId = null;
 		$customerUserId = null;
-		
+
 		$httpRequestIp = $this->httpObject->httpReqData['server']['httpRequestIp'];
 
 		if (isset($this->httpObject->httpReqData['active']['customerId'])) {

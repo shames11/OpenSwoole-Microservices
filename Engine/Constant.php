@@ -83,7 +83,7 @@ class Constant
 		self::$WEB_COOKIES_DIRECTORY = self::$ROOT . DIRECTORY_SEPARATOR . 'WebCookie';
 
 		self::$SUPPLEMENT_NS = 'Microservices\\\Supplement';
-		
+
 		if (
 			!is_dir(
 				filename: self::$WEB_COOKIES_DIRECTORY

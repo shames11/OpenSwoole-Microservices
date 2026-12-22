@@ -108,7 +108,8 @@ class Web
 		$route,
 		$header = [],
 		$payload = '',
-		$fileLocation = null
+		$fileLocation = null,
+		$isLogin = false
 	): mixed {
 		$queryString = '';
 		$curl = curl_init();
@@ -121,6 +122,9 @@ class Web
 			payload: $payload,
 			fileLocation: $fileLocation
 		);
+		if (!$isLogin) {
+			unset($curlConfig[\CURLOPT_COOKIEJAR]);
+		}
 		if ($fileLocation !== Constant::$NULL) {
 			switch ($httpRequestMethod) {
 				case Constant::$POST:

@@ -101,7 +101,7 @@ class Route
 	public function process(): mixed
 	{
 		$httpRouteArray = [];
-		
+
 		foreach ($this->httpMethodArray as $httpRequestMethod) {
 			$configDir = Constant::$CONFIG_DIRECTORY
 				. DIRECTORY_SEPARATOR . $this->httpObject->Env->CUSTOMER_CONFIG_DIRECTORY;

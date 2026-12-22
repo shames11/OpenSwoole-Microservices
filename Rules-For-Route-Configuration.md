@@ -91,7 +91,7 @@ return [
 - The input and output format depencds on the extension applied during accessing.
 
 ```ini
-route=/category/1.json  ; for JSON 
+route=/category/1.json  ; for JSON
 route=/category/1.xml   ; for XML
 route=/category/1.xslt  ; for parsing XSLT (ServindFile/XSLT folder)
 route=/category/1.html  ; for HTML (ServindFile/HTML folder)

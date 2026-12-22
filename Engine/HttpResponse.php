@@ -99,6 +99,20 @@ class HttpResponse
 
 		$this->encodeObject->init();
 
+		if (
+			in_array(
+				$this->httpObject->httpReqData['OUTPUT_REPRESENTATION'],
+				['XSLT', 'PHP', 'HTML']
+			)
+		) {
+			$outputRepresentationFile = $this->httpObject->httpReqData['active']['servingDir']
+				. DIRECTORY_SEPARATOR . $this->httpObject->httpReqData['OUTPUT_REPRESENTATION']
+				. str_replace(['{', '}'], ['', ''], $this->httpObject->request->routeParser->configuredRoute)
+				. '.' . strtolower($this->httpObject->httpReqData['OUTPUT_REPRESENTATION']);
+
+			$this->httpObject->response->encodeObject->outputRepresentationFile = $outputRepresentationFile;
+		}
+
 		return Constant::$TRUE;
 	}
 
