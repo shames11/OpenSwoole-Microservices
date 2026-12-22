@@ -89,7 +89,7 @@ CREATE TABLE `session` (
 --    `customer_id` INT UNSIGNED,
     `last_accessed` INT UNSIGNED NOT NULL,
     `session_data` MEDIUMBLOB,
-    PRIMARY KEY (`session_id`)
+    UNIQUE KEY (`session_id`)
 ) ENGINE = InnoDB;
 -- ----------- Tables Customer level (Customer Entered Data) --------------
 
