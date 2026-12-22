@@ -1,5 +1,5 @@
 <?php
-namespace Microservices\public_html;
+namespace Microservices\www\public_html;
 
 /**
  * Index
@@ -132,6 +132,7 @@ $server->on(
 		}
 
 		$httpReqData['get'] = &$request->get;
+
 		if (isset($httpReqData['get'][ROUTE_URL_PARAM])) {
 			$httpReqData['get'][ROUTE_URL_PARAM] = '/' . trim(
 				string: $httpReqData['get'][ROUTE_URL_PARAM],
@@ -140,38 +141,50 @@ $server->on(
 		} else {
 			$httpReqData['get'][ROUTE_URL_PARAM] = '/index.html';
 		}
-		switch (
-			$extension = strtoupper(
-				trim(
-					substr(
-						string: $httpReqData['get'][ROUTE_URL_PARAM],
-						offset: strlen($httpReqData['get'][ROUTE_URL_PARAM]) - 4,
-						length: 4
-					),
-					'.'
-				)
+
+		$extension = strtoupper(
+			trim(
+				substr(
+					string: $httpReqData['get'][ROUTE_URL_PARAM],
+					offset: strlen($httpReqData['get'][ROUTE_URL_PARAM]) - 4,
+					length: 4
+				),
+				'.'
 			)
-		) {
-				case 'JSON':
-					$httpReqData['OUTPUT_REPRESENTATION'] = 'JSON';
-					$httpReqData['INPUT_REPRESENTATION'] = 'JSON';
-					break;
-				case 'XML':
-					$httpReqData['OUTPUT_REPRESENTATION'] = 'XML';
-					$httpReqData['INPUT_REPRESENTATION'] = 'XML';
-					break;
-				case 'XSLT':
-					$httpReqData['OUTPUT_REPRESENTATION'] = 'XSLT';
-					$httpReqData['INPUT_REPRESENTATION'] = 'XML';
-					break;
-				case 'HTML':
-					$httpReqData['OUTPUT_REPRESENTATION'] = 'HTML';
-					$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
-					break;
-				case 'PHP':
-					$httpReqData['OUTPUT_REPRESENTATION'] = 'PHP';
-					$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
-					break;
+		);
+
+		if (!in_array(
+			needle: $extension,
+			haystack: ['JSON', 'XML', 'XSLT', 'HTML', 'PHP'],
+			strict: Constant::$TRUE
+		)) {
+			throw new \Exception(
+				message: 'Extension support not found',
+				code: HttpStatus::$NotFound
+			);
+		}
+
+		switch ($extension) {
+			case 'JSON':
+				$httpReqData['OUTPUT_REPRESENTATION'] = 'JSON';
+				$httpReqData['INPUT_REPRESENTATION'] = 'JSON';
+				break;
+			case 'XML':
+				$httpReqData['OUTPUT_REPRESENTATION'] = 'XML';
+				$httpReqData['INPUT_REPRESENTATION'] = 'XML';
+				break;
+			case 'XSLT':
+				$httpReqData['OUTPUT_REPRESENTATION'] = 'XSLT';
+				$httpReqData['INPUT_REPRESENTATION'] = 'XML';
+				break;
+			case 'HTML':
+				$httpReqData['OUTPUT_REPRESENTATION'] = 'HTML';
+				$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
+				break;
+			case 'PHP':
+				$httpReqData['OUTPUT_REPRESENTATION'] = 'PHP';
+				$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
+				break;
 		}
 
 		$httpReqData['get'][ROUTE_URL_PARAM] = substr(
@@ -197,10 +210,11 @@ $server->on(
 				needle: $httpReqData['get'][ROUTE_URL_PARAM],
 				haystack: [
 					'/all-test',
-					'/auth-test',
+					'/token-test',
+					'/session-test',
+					'/supp-test',
 					'/open-test',
-					'/open-test-xml',
-					'/supp-test'
+					'/open-test-xml'
 				],
 				strict: Constant::$TRUE
 			)
@@ -210,17 +224,20 @@ $server->on(
 				case '/all-test':
 					$response->end('<pre>'.print_r(value: $testObject->processAllTest(), return: Constant::$TRUE));
 					break;
-				case '/auth-test':
-					$response->end('<pre>'.print_r(value: $testObject->processPrivate(), return: Constant::$TRUE));
+				case '/token-test':
+					$response->end('<pre>'.print_r(value: $testObject->processPrivateAPI(), return: Constant::$TRUE));
+					break;
+				case '/session-test':
+					$response->end('<pre>'.print_r(value: $testObject->processPrivateWeb(), return: Constant::$TRUE));
+					break;
+				case '/supp-test':
+					$response->end('<pre>'.print_r(value: $testObject->processPrivateSupplement(), return: Constant::$TRUE));
 					break;
 				case '/open-test':
 					$response->end('<pre>'.print_r(value: $testObject->processPublic(), return: Constant::$TRUE));
 					break;
 				case '/open-test-xml':
 					$response->end('<pre>'.print_r(value: $testObject->processPublicXml(), return: Constant::$TRUE));
-					break;
-				case '/supp-test':
-					$response->end('<pre>'.print_r(value: $testObject->processPrivateSupplement(), return: Constant::$TRUE));
 					break;
 			}
 		} else {
