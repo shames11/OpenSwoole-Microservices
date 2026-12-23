@@ -85,11 +85,12 @@ CREATE TABLE `import_file_detail` (
 
 DROP TABLE IF EXISTS `session`;
 CREATE TABLE `session` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `session_id` CHAR(64) NOT NULL,
---    `customer_id` INT UNSIGNED,
     `last_accessed` INT UNSIGNED NOT NULL,
     `session_data` MEDIUMBLOB,
-    UNIQUE KEY (`session_id`)
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_session_id` (`session_id`)
 ) ENGINE = InnoDB;
 -- ----------- Tables Customer level (Customer Entered Data) --------------
 
