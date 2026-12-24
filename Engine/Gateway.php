@@ -63,7 +63,6 @@ class Gateway
 			$this->httpObject->request->isPrivateWebRequest
 			|| $this->httpObject->request->isPrivateApiRequest
 		) {
-			$this->httpObject->request->authObject->loadUserData();
 			$this->rateLimitRequest();
 		}
 
