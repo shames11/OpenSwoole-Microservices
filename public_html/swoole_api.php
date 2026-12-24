@@ -153,56 +153,53 @@ $server->on(
 			)
 		);
 
-		if (!in_array(
+		if (in_array(
 			needle: $extension,
 			haystack: ['JSON', 'XML', 'XSLT', 'HTML', 'PHP'],
 			strict: Constant::$TRUE
 		)) {
-			throw new \Exception(
-				message: 'Extension support not found',
-				code: HttpStatus::$NotFound
+			switch ($extension) {
+				case 'JSON':
+					$httpReqData['OUTPUT_REPRESENTATION'] = 'JSON';
+					$httpReqData['INPUT_REPRESENTATION'] = 'JSON';
+					break;
+				case 'XML':
+					$httpReqData['OUTPUT_REPRESENTATION'] = 'XML';
+					$httpReqData['INPUT_REPRESENTATION'] = 'XML';
+					break;
+				case 'XSLT':
+					$httpReqData['OUTPUT_REPRESENTATION'] = 'XSLT';
+					$httpReqData['INPUT_REPRESENTATION'] = 'XML';
+					break;
+				case 'HTML':
+					$httpReqData['OUTPUT_REPRESENTATION'] = 'HTML';
+					$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
+					break;
+				case 'PHP':
+					$httpReqData['OUTPUT_REPRESENTATION'] = 'PHP';
+					$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
+					break;
+			}
+
+			$httpReqData['get'][ROUTE_URL_PARAM] = substr(
+				string: $httpReqData['get'][ROUTE_URL_PARAM],
+				offset: 0,
+				length: (strlen($httpReqData['get'][ROUTE_URL_PARAM]) - strlen($extension) - 1)
+			);
+
+			$httpReqData['post'] = $request->rawContent();
+			$httpReqData['files'] = parseMultipartInput($httpReqData);
+
+			$httpReqData['isWebRequest'] = Constant::$TRUE;
+			$httpReqData['httpRequestHash'] = httpRequestHash(
+				hashArray: [
+					// $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '',
+					// $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '',
+					// $_SERVER['HTTP_ACCEPT'] ?? '',
+					// $_SERVER['HTTP_USER_AGENT'] ?? ''
+				]
 			);
 		}
-
-		switch ($extension) {
-			case 'JSON':
-				$httpReqData['OUTPUT_REPRESENTATION'] = 'JSON';
-				$httpReqData['INPUT_REPRESENTATION'] = 'JSON';
-				break;
-			case 'XML':
-				$httpReqData['OUTPUT_REPRESENTATION'] = 'XML';
-				$httpReqData['INPUT_REPRESENTATION'] = 'XML';
-				break;
-			case 'XSLT':
-				$httpReqData['OUTPUT_REPRESENTATION'] = 'XSLT';
-				$httpReqData['INPUT_REPRESENTATION'] = 'XML';
-				break;
-			case 'HTML':
-				$httpReqData['OUTPUT_REPRESENTATION'] = 'HTML';
-				$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
-				break;
-			case 'PHP':
-				$httpReqData['OUTPUT_REPRESENTATION'] = 'PHP';
-				$httpReqData['INPUT_REPRESENTATION'] = 'HTML';
-				break;
-		}
-
-		$httpReqData['get'][ROUTE_URL_PARAM] = substr(
-			string: $httpReqData['get'][ROUTE_URL_PARAM],
-			offset: 0,
-			length: (strlen($httpReqData['get'][ROUTE_URL_PARAM]) - strlen($extension) - 1)
-		);
-
-		$httpReqData['post'] = $request->rawContent();
-		$httpReqData['files'] = parseMultipartInput($httpReqData);
-		$httpReqData['httpRequestHash'] = httpRequestHash(
-			hashArray: [
-				// $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '',
-				// $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '',
-				// $_SERVER['HTTP_ACCEPT'] ?? '',
-				// $_SERVER['HTTP_USER_AGENT'] ?? ''
-			]
-		);
 
 		if (
 			isset($httpReqData['get'][ROUTE_URL_PARAM])
